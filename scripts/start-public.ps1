@@ -35,8 +35,16 @@ if (-not (Test-Path $cfExe)) {
   & curl.exe -L --fail -o $cfExe 'https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe'
 }
 
-$existing = Get-CimInstance Win32_Process -Filter "Name='cloudflared.exe'" -ErrorAction SilentlyContinue |
-  Where-Object { $_.CommandLine -like '*localhost:3000*' } | Select-Object -First 1
+# Deteksi tunnel yang sudah jalan lewat file PID (lebih andal daripada CommandLine).
+$cfPidPath = Join-Path $dataDir 'cf.pid'
+$existing = $null
+if (Test-Path $cfPidPath) {
+  $savedPid = 0
+  [void][int]::TryParse((Get-Content $cfPidPath -Raw).Trim(), [ref]$savedPid)
+  if ($savedPid -and (Get-Process -Id $savedPid -ErrorAction SilentlyContinue)) {
+    $existing = Get-Process -Id $savedPid
+  }
+}
 if (-not $existing) {
   $cfOut = Join-Path $dataDir 'cf.out'
   $cfErr = Join-Path $dataDir 'cf.err'
