@@ -155,23 +155,31 @@ Aplikasi ini sudah disiapkan untuk deploy berbasis Docker:
 
 Catatan Render free tier: aplikasi bisa **sleep** setelah ±15 menit tidak dipakai dan bangun lagi saat ada akses (nunggu beberapa detik). Railway/VPS tidak punya sleep seperti itu.
 
-## Akses online cepat tanpa kartu (Cloudflare Tunnel)
+## Akses online tanpa kartu (Tailscale Funnel)
 
-Kalau Render/Railway meminta kartu kredit, pakai tunnel gratis dari Cloudflare. **Komputer harus tetap menyala** selama aplikasi dipakai.
+Untuk URL yang lebih rapi dan stabil tanpa kartu, aplikasi memakai **Tailscale Funnel**:
 
-1. Jalankan dari folder project:
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File scripts\start-public.ps1
-   ```
-   atau klik dua kali `start-public.cmd`.
-2. URL publik `https://xxxx.trycloudflare.com` akan muncul di layar dan disimpan di `data\public-url.txt`.
-3. Buka URL tersebut, lalu login dengan username bebas + `APP_PASSWORD` dari `.env`.
-4. Untuk menghentikan: `scripts\stop-public.ps1` atau `stop-public.cmd`.
+- URL contoh: `https://octopus-travel.<tailnet>.ts.net`
+- Server dijalankan otomatis oleh **Windows Scheduled Task** bernama `Octopus Travel Agency` saat login.
+- Funnel Tailscale diarahkan ke `http://localhost:3000`.
+- Login aplikasi tetap memakai `APP_PASSWORD` dari `.env`.
+
+Perintah manual untuk memastikan semuanya aktif:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\start-tailscale.ps1
+```
+
+atau klik dua kali `start-tailscale.cmd`. Skrip ini memastikan server + Funnel berjalan, lalu menampilkan URL publiknya.
 
 Catatan:
-- URL **berubah** setiap tunnel dijalankan ulang.
-- `tools/cloudflared.exe` diunduh otomatis dan tidak ikut ter-commit.
-- Cara ini cocok untuk operasional harian selama komputer kantor menyala. Untuk URL permanen 24/7, tetap gunakan Render/Railway/VPS.
+- Komputer harus tetap menyala dan Tailscale harus berjalan.
+- URL stabil selama nama perangkat/tailnet tidak diubah.
+- Kalau perangkat ini juga mengekspos layanan lain, port 443 dipakai Octopus dan port 8443 bisa dipakai layanan lain.
+
+### Alternatif: Cloudflare quick tunnel
+
+Kalau Tailscale tidak bisa dipakai, jalankan `start-public.cmd`. URL `https://xxxx.trycloudflare.com` bersifat acak dan berubah setiap restart, tetapi tidak perlu akun maupun kartu.
 
 ## Catatan
 
