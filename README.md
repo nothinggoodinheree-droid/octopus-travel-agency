@@ -155,6 +155,24 @@ Aplikasi ini sudah disiapkan untuk deploy berbasis Docker:
 
 Catatan Render free tier: aplikasi bisa **sleep** setelah ±15 menit tidak dipakai dan bangun lagi saat ada akses (nunggu beberapa detik). Railway/VPS tidak punya sleep seperti itu.
 
+## Akses online cepat tanpa kartu (Cloudflare Tunnel)
+
+Kalau Render/Railway meminta kartu kredit, pakai tunnel gratis dari Cloudflare. **Komputer harus tetap menyala** selama aplikasi dipakai.
+
+1. Jalankan dari folder project:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\start-public.ps1
+   ```
+   atau klik dua kali `start-public.cmd`.
+2. URL publik `https://xxxx.trycloudflare.com` akan muncul di layar dan disimpan di `data\public-url.txt`.
+3. Buka URL tersebut, lalu login dengan username bebas + `APP_PASSWORD` dari `.env`.
+4. Untuk menghentikan: `scripts\stop-public.ps1` atau `stop-public.cmd`.
+
+Catatan:
+- URL **berubah** setiap tunnel dijalankan ulang.
+- `tools/cloudflared.exe` diunduh otomatis dan tidak ikut ter-commit.
+- Cara ini cocok untuk operasional harian selama komputer kantor menyala. Untuk URL permanen 24/7, tetap gunakan Render/Railway/VPS.
+
 ## Catatan
 
 - Pendapatan hanya dihitung dari booking berstatus **Lunas**.
@@ -163,4 +181,4 @@ Catatan Render free tier: aplikasi bisa **sleep** setelah ±15 menit tidak dipak
 - Halaman **Pengingat** membaca data booking secara live. Booking yang dibuat bulan lalu dan berangkat di bulan berjalan ditandai `📌 booking bulan lalu`.
 - PDF memakai font standar Helvetica (tanpa font khusus), jadi ringan dan langsung terbuka di pembaca PDF mana pun.
 - Tombol **Bagikan** memakai Web Share API (Chrome/Edge Android, Safari iOS). Di desktop, tombol **Unduh** yang dipakai lalu lampirkan manual.
-- Belum ada autentikasi — cocok untuk penggunaan lokal / satu tim.
+- Aplikasi dilindungi **Basic Auth** jika `APP_PASSWORD` diisi di `.env`. Tanpa `APP_PASSWORD`, aplikasi terbuka tanpa login — jangan dipakai untuk akses publik.
