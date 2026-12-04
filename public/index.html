@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Octopus Travel Agency</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐙</text></svg>" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo">🐙</div>
+        <div class="brand-text">
+          <div class="brand-name">Octopus</div>
+          <div class="brand-sub">TRAVEL AGENCY</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="nav">
+        <span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>
+        <button class="nav-item active" data-view="dashboard"><span class="nav-icon">📊</span><span class="nav-label">Dashboard</span></button>
+        <button class="nav-item" data-view="bookings"><span class="nav-icon">🧾</span><span class="nav-label">Booking</span></button>
+        <button class="nav-item" data-view="reminders"><span class="nav-icon">🔔</span><span class="nav-label">Pengingat</span></button>
+        <button class="nav-item" data-view="packages"><span class="nav-icon">🧳</span><span class="nav-label">Paket Wisata</span></button>
+        <button class="nav-item" data-view="reports"><span class="nav-icon">📈</span><span class="nav-label">Laporan</span></button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="sidebar-tip">
+          <div class="tip-title">💡 Tips</div>
+          <div class="tip-text">Tandai booking <b>Lunas</b> agar pendapatan masuk ke laporan.</div>
+        </div>
+        <div class="version">Octopus Travel · v1.0 <span class="db-mode" id="dbMode">Lokal</span></div>
+      </div>
+    </aside>
+    <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menuToggle" aria-label="Geser menu" aria-controls="sidebar" aria-expanded="false">☰</button>
+          <div>
+            <div class="eyebrow" id="pageEyebrow">RINGKASAN USAHA</div>
+            <h1 id="pageTitle">Dashboard</h1>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="today" id="todayLabel"></div>
+          <button class="btn btn-primary" id="quickAddBtn">+ Booking Baru</button>
+        </div>
+      </header>
+
+      <!-- DASHBOARD -->
+      <section class="view active" id="view-dashboard">
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Pendapatan 6 Bulan Terakhir</h3>
+                <p class="muted">Booking berstatus Lunas</p>
+              </div>
+              <span class="badge badge-soft">IDR</span>
+            </div>
+            <div class="chart" id="revenueChart"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Paket Terlaris</h3>
+                <p class="muted">Berdasarkan kursi terjual</p>
+              </div>
+            </div>
+            <div id="topPackages"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Jadwal Berangkat Mendatang</h3>
+              <p class="muted">5 perjalanan terdekat</p>
+            </div>
+            <button class="btn btn-ghost btn-sm" data-goto="bookings">Lihat semua →</button>
+          </div>
+          <div class="table-wrap">
+            <table class="table" id="upcomingTable"></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- BOOKINGS -->
+      <section class="view" id="view-bookings">
+        <div class="card">
+          <div class="card-head toolbar">
+            <div class="filters">
+              <div class="search-box">
+                <span>🔍</span>
+                <input type="text" id="searchInput" aria-label="Cari booking" placeholder="Cari pelanggan, no HP, atau paket..." />
+              </div>
+              <select id="statusFilter" class="select" aria-label="Filter status">
+                <option value="Semua">Semua status</option>
+                <option value="Pending">Pending</option>
+                <option value="Lunas">Lunas</option>
+                <option value="Batal">Batal</option>
+              </select>
+              <select id="packageFilter" class="select" aria-label="Filter paket"><option value="0">Semua paket</option></select>
+            </div>
+            <button class="btn btn-primary" id="addBookingBtn">+ Tambah Booking</button>
+          </div>
+          <div class="table-wrap">
+            <table class="table" id="bookingsTable"></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- REMINDERS -->
+      <section class="view" id="view-reminders">
+        <div class="stats-grid reminder-stats" id="reminderStats"></div>
+
+        <div class="card reminder-highlight">
+          <div class="card-head">
+            <div>
+              <h3>🔔 Berangkat dalam 30 Hari</h3>
+              <p class="muted">Booking yang dibuat bulan lalu kini memasuki bulan keberangkatan</p>
+            </div>
+            <span class="badge badge-soft" id="within30Count">0 booking</span>
+          </div>
+          <div class="table-wrap"><table class="table" id="within30Table"></table></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>🏪 Walk-in Hari Ini</h3>
+                <p class="muted" id="walkinSubtitle">Pelanggan datang langsung hari ini</p>
+              </div>
+            </div>
+            <div class="table-wrap"><table class="table" id="walkinTable"></table></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>📅 Booking Bulan Ini</h3>
+                <p class="muted" id="thisMonthSubtitle">Semua jadwal berangkat di bulan berjalan</p>
+              </div>
+            </div>
+            <div class="table-wrap"><table class="table" id="thisMonthTable"></table></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PACKAGES -->
+      <section class="view" id="view-packages">
+        <div class="card-head packages-head">
+          <div>
+            <h2>Paket Wisata</h2>
+            <p class="muted">Kelola destinasi, harga, dan kapasitas.</p>
+          </div>
+          <button class="btn btn-primary" id="addPackageBtn">+ Tambah Paket</button>
+        </div>
+        <div class="packages-grid" id="packagesGrid"></div>
+      </section>
+
+      <!-- REPORTS -->
+      <section class="view" id="view-reports">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Rekap per Paket</h3>
+              <p class="muted">Kursi terjual dan pendapatan (status Lunas)</p>
+            </div>
+            <a class="btn btn-outline" href="/api/export" download>⤓ Export CSV</a>
+          </div>
+          <div class="table-wrap">
+            <table class="table" id="reportTable"></table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Cara Hitung</h3></div>
+          <div class="note-list">
+            <div><b>Kursi terjual</b> = semua kursi pada booking berstatus Pending atau Lunas.</div>
+            <div><b>Pendapatan</b> = jumlah kursi × harga paket, hanya untuk booking berstatus Lunas.</div>
+            <div><b>Booking batal</b> tetap tersimpan tetapi tidak masuk statistik penjualan.</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="modalRoot"></div>
+  <div id="toastRoot" class="toast-root"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

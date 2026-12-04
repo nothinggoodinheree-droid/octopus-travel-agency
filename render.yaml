@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: octopus-travel-agency
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: PORT
+        value: 3000
+      # Isi di dashboard Render setelah deploy:
+      # - SUPABASE_URL
+      # - SUPABASE_SERVICE_ROLE_KEY
+      # - APP_PASSWORD (disarankan sebelum aplikasi bisa diakses publik)
+    healthCheckPath: /api/meta
