@@ -118,42 +118,48 @@ curl -X POST http://localhost:3000/api/bookings ^
   -d "{\"customer\":\"Andi\",\"phone\":\"08123456789\",\"package_id\":1,\"date\":\"2026-12-10\",\"seats\":2,\"status\":\"Lunas\"}"
 ```
 
+## Deploy ke Vercel (PWA, direkomendasikan)
+
+Vercel menjalankan frontend statis `public/` dan API Node.js lewat Serverless Functions di `api/`. Database tetap **Supabase** (SQLite tidak dipakai di Vercel).
+
+File penting:
+- `vercel.json` — header cache + matcher proxy.
+- `proxy.ts` — Basic Auth untuk seluruh halaman/API kecuali `/api/meta`, manifest, SW, dan icons.
+- `api/*.js` — endpoint serverless (meta, summary, packages, bookings, export, pdf).
+- `lib/api.js` — logika API bersama dengan `server.js` lokal.
+- `public/manifest.webmanifest`, `public/sw.js`, `public/icons/*` — aset PWA.
+
+### Langkah
+1. Push repo ke GitHub (pastikan `.env` tidak ikut commit).
+2. Import repo di Vercel, atau deploy dari CLI:
+   ```bash
+   vercel --prod
+   ```
+3. Set Environment Variables (Production + Preview):
+   ```env
+   SUPABASE_URL=https://xxxx.supabase.co
+   SUPABASE_SERVICE_ROLE_KEY=...
+   APP_PASSWORD=passwordkuatyangAndapilih
+   ```
+4. Verifikasi setelah deploy:
+   - `/api/meta` → `{"ok":true,"mode":"supabase"}`
+   - `/` tanpa auth → 401
+   - login dengan `APP_PASSWORD` → dashboard terbuka
+   - `/manifest.webmanifest`, `/sw.js`, `/icons/icon-192.png` → 200
+   - PDF booking → 200
+
+Catatan: Vercel Hobby ditujukan untuk penggunaan personal/non-komersial; untuk aplikasi bisnis, cek kebutuhan paket Pro.
+
 ## Deploy online (Render / Railway)
 
-Aplikasi ini sudah disiapkan untuk deploy berbasis Docker:
+Aplikasi ini juga disiapkan untuk deploy berbasis Docker:
 
 - `Dockerfile` — image Node 24 alpine, tanpa dependency npm
 - `render.yaml` — konfigurasi Render Web Service (health check `/api/meta`)
 - `railway.json` — konfigurasi Railway
 - `.dockerignore` — menjaga `.env`, `data/`, dan `.git/` tidak ikut ter-upload
 
-### Langkah
-1. **Inisialisasi git & push ke GitHub**
-   ```bash
-   cd D:\octopus-travel-agency
-   git init
-   git add .
-   git commit -m "Octopus Travel Agency"
-   git remote add origin https://github.com/USERNAME/octopus-travel-agency.git
-   git push -u origin main
-   ```
-   Pastikan `.env` **tidak ikut ter-commit** (sudah ada di `.gitignore`).
-
-2. **Render**: https://dashboard.render.com → **New** → **Web Service** → pilih repo GitHub → Runtime **Docker** → **Create Web Service**.
-   - Atau otomatis: **New** → **Blueprint** → pilih `render.yaml`.
-
-3. **Environment Variables** di dashboard Render/Railway:
-   ```env
-   SUPABASE_URL=https://xxxx.supabase.co
-   SUPABASE_SERVICE_ROLE_KEY=...
-   APP_PASSWORD=passwordkuatyangAndapilih
-   PORT=3000
-   ```
-   `APP_PASSWORD` mengaktifkan **Basic Auth** — browser akan meminta kata sandi sebelum membuka aplikasi. **Wajib dipasang sebelum aplikasi bisa diakses publik**, karena endpoint CRUD terbuka tanpa itu.
-
-4. Setelah deploy selesai, buka URL yang diberikan (misal `https://octopus-travel-agency.onrender.com`), masukkan kata sandi, lalu cek `/api/meta` → `mode: "supabase"`.
-
-Catatan Render free tier: aplikasi bisa **sleep** setelah ±15 menit tidak dipakai dan bangun lagi saat ada akses (nunggu beberapa detik). Railway/VPS tidak punya sleep seperti itu.
+Langkah Render/Railway sama seperti sebelumnya: set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `APP_PASSWORD`, lalu deploy. Catatan Render free tier: bisa **sleep** setelah ±15 menit idle.
 
 ## Akses online tanpa kartu (Tailscale Funnel)
 
