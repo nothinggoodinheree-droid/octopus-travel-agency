@@ -722,3 +722,13 @@ async function init() {
 }
 
 init();
+
+/* ------------------------------ PWA ------------------------------ */
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
+      /* PWA opsional; aplikasi tetap berjalan tanpa service worker. */
+    });
+  });
+}

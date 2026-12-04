@@ -3,6 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
+const isServerless = Boolean(process.env.VERCEL);
 const hasSupabase = Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
 
 /* ============================= Supabase ============================= */
@@ -330,5 +331,28 @@ function createSqliteStore() {
   };
 }
 
-const store = hasSupabase ? createSupabaseStore() : createSqliteStore();
+/* ======================== belum dikonfigurasi ======================== */
+
+// Di Vercel tidak ada penyimpanan permanen, jadi SQLite tidak boleh dipakai.
+// Kalau env Supabase belum diisi, beri error yang jelas alih-alih menulis file sementara.
+function createUnconfiguredStore() {
+  const unavailable = async () => {
+    const err = new Error('Database belum dikonfigurasi. Set SUPABASE_URL dan SUPABASE_SERVICE_ROLE_KEY di Vercel.');
+    err.status = 503;
+    throw err;
+  };
+  const store = { mode: 'unconfigured' };
+  for (const method of [
+    'getSummary', 'listPackages', 'createPackage', 'updatePackage', 'deletePackage', 'getPackage',
+    'listBookings', 'getBooking', 'createBooking', 'updateBooking', 'deleteBooking', 'exportBookings',
+  ]) store[method] = unavailable;
+  return store;
+}
+
+const store = hasSupabase
+  ? createSupabaseStore()
+  : isServerless
+    ? createUnconfiguredStore()
+    : createSqliteStore();
+
 module.exports = store;

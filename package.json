@@ -11,5 +11,11 @@
   },
   "engines": {
     "node": ">=22.5.0"
+  },
+  "dependencies": {
+    "@vercel/functions": "^3.12.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11"
   }
 }
