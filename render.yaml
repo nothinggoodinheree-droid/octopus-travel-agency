@@ -7,8 +7,12 @@ services:
     envVars:
       - key: PORT
         value: 3000
-      # Isi di dashboard Render setelah deploy:
-      # - SUPABASE_URL
-      # - SUPABASE_SERVICE_ROLE_KEY
-      # - APP_PASSWORD (disarankan sebelum aplikasi bisa diakses publik)
+      # Nilai diisi saat membuat Blueprint / di dashboard Render (sync: false = rahasia).
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      # Wajib diisi sebelum aplikasi bisa diakses publik.
+      - key: APP_PASSWORD
+        sync: false
     healthCheckPath: /api/meta

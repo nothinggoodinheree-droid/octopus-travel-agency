@@ -262,7 +262,9 @@ function checkBasicAuth(req) {
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-    if (!checkBasicAuth(req)) return unauthorized(res);
+    // /api/meta dipakai health check hosting; jangan dikunci Basic Auth.
+    const publicPath = url.pathname === '/api/meta';
+    if (!publicPath && !checkBasicAuth(req)) return unauthorized(res);
     if (url.pathname.startsWith('/api/')) {
       const body = ['POST', 'PUT', 'PATCH'].includes(req.method) ? await readBody(req) : {};
       return await handleAPI(req, res, url, body);
